@@ -990,6 +990,27 @@ a { color: var(--accent); }
         </table>
       </div>
     </div>
+    <div class="tr-card" style="margin-top: var(--cds-gap-md)">
+      <h3>上漲情境：如果漲回去…</h3>
+      <p class="tr-note">從最新收盤價往上漲，現在全部賣掉、還清融資和利息後，你能拿回多少、賺多少。已扣賣出手續費和證交稅；利息算到今天<span id="mg-up-int"></span>。這是假設的試算，不是預測。</p>
+      <div class="tr-legend mg-legend"><span><i data-c="2"></i>融資（你現在的部位）</span><span><i class="dash"></i>同樣的自備款只買現股</span><span><i class="dash red"></i>追繳價</span></div>
+      <div class="tr-chart" id="mg-up-chart" style="min-height: 240px"></div>
+      <div class="tr-tbl-wrap" style="margin-top: var(--cds-gap-md)">
+        <table id="mg-up" data-source="margin_up" data-row-key="key">
+          <thead><tr>
+            <th data-field="chg">股價變動</th>
+            <th class="num" data-field="price">價格</th>
+            <th class="num" data-field="mv">擔保品市值</th>
+            <th class="num" data-field="maint">維持率</th>
+            <th class="num" data-field="back">賣出拿回</th>
+            <th class="num" data-field="profit">獲利（扣費、含息）</th>
+            <th class="num" data-field="roe">自備款報酬</th>
+            <th class="num" data-field="plain">只買現股報酬</th>
+          </tr></thead><tbody></tbody>
+        </table>
+      </div>
+      <p class="tr-note" style="margin: 8px 0 0">賣出拿回 = 市值 − 賣出手續費與證交稅 − 融資金額 − 利息；獲利 = 賣出拿回 − 自備款。「只買現股報酬」是同一筆自備款不借錢、直接買現股的報酬，用來對照融資放大了多少。</p>
+    </div>
   </div></section>
 
   <section id="daytrade" class="band tab-off"><div class="wrap">
@@ -2440,6 +2461,43 @@ dash.calc('margin_scen', {
   }
 });
 
+// 融資情境模型：把所有融資部位合在一起，股價變動 c 時賣出的結果
+function mgModel(pos, holdings) {
+  const p = pos.filter((r) => r.mv != null);
+  if (!p.length) return null;
+  const sum = (k) => p.reduce((a, r) => a + (r[k] || 0), 0);
+  const sh = sum('shares'), loan = sum('loan'), self = sum('self_paid'), interest = sum('interest'), mv0 = sum('mv'), perDay = sum('per_day');
+  // 賣出成本比例：沿用庫存的預估賣出淨額 ÷ 市值（含手續費 0.1425% 與證交稅）
+  const ks = p.map((r) => { const h = holdings.find((x) => x.account === r.account && x.symbol === r.symbol); return h && Number(h.market_value) ? Number(h.est_proceeds) / Number(h.market_value) : 0.9976; });
+  const k = p.reduce((a, r, i) => a + ks[i] * r.mv, 0) / mv0;
+  const one = new Set(p.map((r) => r.symbol)).size === 1 ? p[0] : null;
+  const costSh = (self + loan) / sh;  // 每股含費成本
+  const at = (c) => { const mv = mv0 * (1 + c), back = mv * k - loan - interest, profit = back - self;
+    return { mv, maint: mv / loan * 100, back, profit, roe: self ? profit / self * 100 : null, plain: ((1 + c) * (mv0 / sh) * k / costSh - 1) * 100 }; };
+  const be = (self + loan + interest) / k / mv0 - 1;  // 打平
+  const call = 1.3 * loan / mv0 - 1;
+  return { sh, loan, self, interest, mv0, perDay, k, one, last: one ? mv0 / sh : null, at, be, call };
+}
+
+dash.calc('margin_up', {
+  inputs: ['margin_pos', 'holdings', 'px_holdings'],
+  title: '融資上漲情境',
+  description: '假設所有融資部位從最新收盤價一起上漲 0%～40%（加上打平點、資料內最高收盤），現在全部賣出、還清融資與利息後拿回的金額、扣掉自備款後的獲利、自備款報酬率，以及同一筆自備款只買現股時的報酬對照。已扣賣出手續費與證交稅，利息算到今天。',
+  fn: (pos, holdings, px) => {
+    const M = mgModel(pos, holdings);
+    if (!M) return [];
+    const rows = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4].map((c) => ({ c, kind: c === 0 ? 'now' : 'step' }));
+    if (M.be > 0.002) rows.push({ c: M.be, kind: 'be' });
+    if (M.one) {
+      const hi = px.filter((r) => r.symbol === M.one.symbol).reduce((b, r) => (!b || Number(r.close) > Number(b.close) ? r : b), null);
+      if (hi && Number(hi.close) > M.last * 1.01) rows.push({ c: Number(hi.close) / M.last - 1, kind: 'high', date: hi.date });
+    }
+    return rows.sort((a, b) => a.c - b.c).map((o) => { const r = M.at(o.c);
+      return { key: o.kind + ':' + o.c.toFixed(4), chg: o.c, kind: o.kind, date: o.date || null, price: M.one ? M.last * (1 + o.c) : null, mv: Math.round(r.mv), maint: Math.round(r.maint * 10) / 10,
+        back: Math.round(r.back), profit: Math.round(r.profit), roe: r.roe == null ? null : Math.round(r.roe * 10) / 10, plain: Math.round(r.plain * 10) / 10 }; });
+  }
+});
+
 dash.calc('margin_chart', {
   inputs: ['margin_pos', 'px_holdings'],
   title: '融資部位走勢',
@@ -2799,6 +2857,48 @@ function drawMargin(el, rows) {
       const d = rows[bi], mt = d.close / m.call * 130;
       dot.attr('cx', x(bi)).attr('cy', y(d.close)).style('opacity', 1);
       tt.show(ev, [`${d.date.replaceAll('-', '/')} ${d.first ? '買進' : '收盤'}`, `價格 ${d.close.toFixed(2)}（${d.close >= m.buy ? '+' : '−'}${Math.abs((d.close / m.buy - 1) * 100).toFixed(1)}%）`, `維持率 ${mt.toFixed(1)}%`]);
+    })
+    .on('mouseleave', () => { dot.style('opacity', 0); tt.hide(); });
+}
+
+function drawMarginUp(el, M) {
+  el.innerHTML = '';
+  if (!M) return;
+  const W = el.clientWidth || 600, H = 240;
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
+  const lo = Math.max(-0.35, Math.min(-0.3, M.call - 0.05)), hi = 0.4;
+  const cs = d3.range(0, 141).map((i) => lo + (hi - lo) * i / 140);
+  const pts = cs.map((c) => { const r = M.at(c); return { c, p: r.profit, q: M.self * r.plain / 100, r }; });
+  const y = d3.scaleLinear(d3.extent(pts.flatMap((d) => [d.p, d.q]).concat([0])), [H - 28, 14]).nice();
+  const yt = y.ticks(5), tf = (v) => (v === 0 ? '0' : (v > 0 ? '+' : '−') + d3.format(',')(Math.abs(Math.round(v / 1000))) + 'k');
+  const ml = measure(svg, yt.map(tf), 'tr-tick') + 8, mr = 12;
+  const x = d3.scaleLinear([lo, hi], [ml + 6, W - mr]);
+  const xlab = (c) => (M.one ? (M.last * (1 + c)).toFixed(1) : (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(Math.round(c * 100)) + '%');
+  svg.append('rect').attr('x', x(lo)).attr('y', 14).attr('width', Math.max(0, x(M.call) - x(lo))).attr('height', H - 42).attr('fill', 'var(--up-soft)');
+  svg.append('g').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', (d) => y(d)).attr('y2', (d) => y(d)).attr('stroke', (d) => (d === 0 ? 'var(--cds-chart-axis)' : 'var(--cds-chart-grid)'));
+  svg.append('g').selectAll('text').data(yt).join('text').attr('class', 'tr-tick').attr('x', ml - 6).attr('y', (d) => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end').text(tf);
+  const xt = (W < 480 ? [-0.2, 0, 0.2, 0.4] : d3.range(-0.3, 0.41, 0.1).map((v) => Math.round(v * 100) / 100)).filter((v) => v >= lo);
+  svg.append('g').selectAll('text').data(xt).join('text').attr('class', 'tr-tick').attr('x', (d) => x(d)).attr('y', H - 8).attr('text-anchor', (d) => (d >= hi - 1e-9 ? 'end' : 'middle')).text((d) => (d === 0 ? '現在' : (d > 0 ? '+' : '−') + Math.abs(Math.round(d * 100)) + '%'));
+  svg.append('line').attr('x1', x(M.call)).attr('x2', x(M.call)).attr('y1', 14).attr('y2', H - 28).attr('stroke', 'var(--up)').attr('stroke-width', 1.5).attr('stroke-dasharray', '6 4');
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 14).attr('y2', H - 28).attr('stroke', 'var(--cds-chart-axis)').attr('stroke-dasharray', '2 3');
+  svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', 'var(--color-fg-muted)').attr('stroke-width', 1.5).attr('stroke-dasharray', '4 4').attr('d', d3.line().x((d) => x(d.c)).y((d) => y(d.q)));
+  svg.append('path').datum(pts).attr('fill', 'none').attr('stroke', dash.colors[2]).attr('stroke-width', 2.5).attr('stroke-linecap', 'round').attr('d', d3.line().x((d) => x(d.c)).y((d) => y(d.p)));
+  const now = M.at(0);
+  svg.append('circle').attr('cx', x(0)).attr('cy', y(now.profit)).attr('r', 3.5).attr('fill', dash.colors[2]);
+  if (M.be > lo && M.be < hi) svg.append('circle').attr('cx', x(M.be)).attr('cy', y(0)).attr('r', 3.5).attr('fill', 'var(--paper)').attr('stroke', dash.colors[2]).attr('stroke-width', 1.5);
+  const tag = (c, t, anchor, color) => svg.append('text').attr('class', 'tr-tick').attr('x', x(c) + (anchor === 'start' ? 5 : -5)).attr('y', 24).attr('text-anchor', anchor).style('fill', color).text(t);
+  tag(M.call, `追繳 ${xlab(M.call)}`, 'start', 'var(--up)');
+  if (M.be > lo && M.be < hi) svg.append('text').attr('class', 'tr-tick').attr('x', x(M.be) - 6).attr('y', y(0) - 8).attr('text-anchor', 'end').text(`打平 ${xlab(M.be)}`);
+  const tt = tooltip(el.closest('.tr-card'));
+  const dot = svg.append('circle').attr('r', 4).attr('fill', dash.colors[2]).style('opacity', 0);
+  const sg = (v) => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', W - ml).attr('height', H).attr('fill', 'transparent')
+    .on('mousemove', (ev) => {
+      const [mx] = d3.pointer(ev), c = Math.max(lo, Math.min(hi, x.invert(mx))), r = M.at(c);
+      dot.attr('cx', x(c)).attr('cy', y(r.profit)).style('opacity', 1);
+      tt.show(ev, [`${M.one ? '價格 ' + (M.last * (1 + c)).toFixed(2) + '（' : '股價 '}${c >= 0 ? '+' : '−'}${Math.abs(c * 100).toFixed(1)}%${M.one ? '）' : ''}`,
+        `融資獲利 ${sg(r.profit)}（${r.roe >= 0 ? '+' : '−'}${Math.abs(r.roe).toFixed(1)}%）`, `只買現股 ${sg(M.self * r.plain / 100)}（${r.plain >= 0 ? '+' : '−'}${Math.abs(r.plain).toFixed(1)}%）`,
+        `維持率 ${r.maint.toFixed(1)}%${r.maint < 130 ? '・追繳' : ''}`]);
     })
     .on('mouseleave', () => { dot.style('opacity', 0); tt.hide(); });
 }
@@ -3670,6 +3770,20 @@ dash.onData(() => {
         if (rs.length < 3) { const p = document.createElement('p'); p.className = 'tr-note'; p.style.margin = '6px 0 0'; p.textContent = '剛買進，資料天數還少；之後每個交易日收盤會多一點。'; box.append(p); }
       });
       document.querySelectorAll('.mg-legend i[data-c]').forEach((i) => { i.style.background = dash.colors[Number(i.getAttribute('data-c'))]; });
+    }
+    const mu = document.getElementById('mg-up'), muc = document.getElementById('mg-up-chart');
+    if (mu && ok('margin_up') && ok('margin_pos') && ok('holdings')) {
+      const M = mgModel(dash.data('margin_pos').data, dash.data('holdings').data);
+      const ni = document.getElementById('mg-up-int'); if (ni) ni.textContent = M && M.perDay ? `，之後每多放一天約再少 ${Math.round(M.perDay).toLocaleString('en-US')} 元` : '';
+      if (muc) { if (M) drawMarginUp(muc, M); else { muc.innerHTML = ''; muc.style.minHeight = '0'; } }
+      const rows = dash.data('margin_up').data, sp = (v) => (v == null ? '—' : v === 0 ? '0%' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%');
+      renderTable(mu, rows, [
+        { f: 'chg', fmt: (v, r) => (r.kind === 'now' ? '現在' : r.kind === 'be' ? `打平 +${(v * 100).toFixed(1)}%` : r.kind === 'high' ? `回到 ${r.date.slice(5).replace('-', '/')} 高點 +${(v * 100).toFixed(1)}%` : '+' + Math.round(v * 100) + '%') },
+        { f: 'price', num: true, fmt: (v) => (v == null ? '—' : v.toFixed(2)) }, { f: 'mv', num: true, fmt: twd }, { f: 'maint', num: true, fmt: pct1 },
+        { f: 'back', num: true, fmt: twd }, { f: 'profit', num: true, tone: true, fmt: (v) => signed(v, 'TWD') },
+        { f: 'roe', num: true, tone: true, fmt: sp }, { f: 'plain', num: true, tone: true, fmt: sp }
+      ], (r) => enc(r.key)); empty(mu, 8, '目前沒有融資部位。');
+      mu.querySelectorAll('tbody tr').forEach((tr, i) => { const r = rows[i]; if (r && r.kind !== 'step') tr.style.fontWeight = '600'; });
     } }
 
   // trend, distribution, habits, symbols
