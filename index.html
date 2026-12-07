@@ -533,7 +533,7 @@ a { color: var(--accent); }
 
   <section id="assets" class="band"><div class="wrap">
     <h2>目前資產</h2>
-    <p class="tr-note" style="margin-top:0">現金是你提供的帳戶餘額；股票用最新收盤價估算市值，美股再用 USD/TWD 匯率換成約當台幣。融資買進的股票照市值算進資產，借來的融資金額加上從交割日起算的利息估計（口袋融資年利率 6.25%）列為負債扣掉；維持率低於 130% 會被追繳，詳細看<a href="#margin">融資分頁</a>。之後帳戶餘額有變，跟我說新的數字就會更新。</p>
+    <p class="tr-note" style="margin-top:0">現金是你提供的帳戶餘額；股票用最新收盤價估算市值，美股再用 USD/TWD 匯率換成約當台幣。融資買進的股票照市值算進資產，借來的融資金額加上從交割日起算的利息估計（口袋融資年利率 6.25%）列為負債扣掉；維持率低於 120% 會被追繳，詳細看<a href="#margin">融資分頁</a>。之後帳戶餘額有變，跟我說新的數字就會更新。</p>
     <div class="tr-card">
       <h3>總資產（約當新台幣）</h3>
       <div class="tr-stats">
@@ -929,12 +929,12 @@ a { color: var(--accent); }
 
   <section id="margin" class="band tab-off"><div class="wrap">
     <h2>融資</h2>
-    <p class="tr-note" style="margin-top:0">融資買進是向券商借錢買股票：上市股票一般融資六成、自備四成，融資金額千元以下捨去。<b>維持率 = 擔保品（股票）市值 ÷ 融資金額</b>，低於 130% 券商會發追繳通知，通常要在 2 個營業日內補繳，沒補就可能被賣出（斷頭）。利息 = 融資金額 × 年利率 × 天數 ÷ 365，從交割日起算，賣出還款時才扣；口袋融資年利率 6.25%。融資期限一般為半年，到期可申請展延。以下用最新收盤價估算，僅供參考，不構成投資建議。</p>
+    <p class="tr-note" style="margin-top:0">融資買進是向券商借錢買股票：上市股票一般融資六成、自備四成，融資金額千元以下捨去。<b>維持率 = 擔保品（股票）市值 ÷ 融資金額</b>，低於 120% 券商會發追繳通知，通常要在 2 個營業日內補繳，沒補就可能被賣出（斷頭）。利息 = 融資金額 × 年利率 × 天數 ÷ 365，從交割日起算，賣出還款時才扣；口袋融資年利率 6.25%。融資期限一般為半年，到期可申請展延。以下用最新收盤價估算，僅供參考，不構成投資建議。</p>
     <div class="tr-card">
       <h3>融資總覽</h3>
       <div class="tr-stats">
-        <div class="tr-stat"><div class="lbl">整戶維持率</div><div class="val" data-source="margin_summary" data-field="maint" data-row="0">—</div><div class="sub">追繳線 130%</div></div>
-        <div class="tr-stat"><div class="lbl">距離追繳</div><div class="val sm" data-source="margin_summary" data-field="dist" data-row="0">—</div><div class="sub">擔保品市值再跌這麼多會碰到 130%</div></div>
+        <div class="tr-stat"><div class="lbl">整戶維持率</div><div class="val" data-source="margin_summary" data-field="maint" data-row="0">—</div><div class="sub">追繳線 120%</div></div>
+        <div class="tr-stat"><div class="lbl">距離追繳</div><div class="val sm" data-source="margin_summary" data-field="dist" data-row="0">—</div><div class="sub">擔保品市值再跌這麼多會碰到 120%</div></div>
         <div class="tr-stat"><div class="lbl">融資金額</div><div class="val sm" data-source="margin_summary" data-field="loan" data-row="0">—</div><div class="sub"><span data-source="margin_summary" data-field="n" data-row="0">—</span></div></div>
         <div class="tr-stat"><div class="lbl">擔保品市值</div><div class="val sm" data-source="margin_summary" data-field="mv" data-row="0">—</div><div class="sub">最新收盤價</div></div>
         <div class="tr-stat"><div class="lbl">自備款</div><div class="val sm" data-source="margin_summary" data-field="self_paid" data-row="0">—</div><div class="sub">買進時實際付出的錢</div></div>
@@ -966,11 +966,11 @@ a { color: var(--accent); }
           </tr></thead><tbody></tbody>
         </table>
       </div>
-      <p class="tr-note" style="margin: 8px 0 0">追繳價 = 130% × 融資金額 ÷ 股數，收盤跌破這個價格，維持率就會低於 130%。利息從交割日（買進後第 2 個營業日）起算。</p>
+      <p class="tr-note" style="margin: 8px 0 0">追繳價 = 120% × 融資金額 ÷ 股數，收盤跌破這個價格，維持率就會低於 120%。利息從交割日（買進後第 2 個營業日）起算。</p>
     </div>
     <div class="tr-card" style="margin-top: var(--cds-gap-md)">
       <h3>走勢：收盤價 vs 買進價、追繳價</h3>
-      <div class="tr-legend mg-legend"><span><i data-c="2"></i>收盤價</span><span><i class="dash"></i>融資買進均價</span><span><i class="dash red"></i>追繳價（維持率 130%）</span></div>
+      <div class="tr-legend mg-legend"><span><i data-c="2"></i>收盤價</span><span><i class="dash"></i>融資買進均價</span><span><i class="dash red"></i>追繳價（維持率 120%）</span></div>
       <div id="mg-charts"></div>
     </div>
     <div class="tr-card" style="margin-top: var(--cds-gap-md)">
@@ -2405,10 +2405,13 @@ dash.calc('assets_summary', {
 const mgToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function mgOpen(margin) { const last = {}; (margin || []).forEach((m) => { const k = m.account + '|' + m.symbol + '|' + (m.lot || m.date); if (!last[k] || m.date >= last[k].date) last[k] = m; }); return Object.values(last).filter((m) => Number(m.loan) > 0).sort((a, b) => ((a.buy_date || a.date) + (a.time || '') + (a.lot || '')).localeCompare((b.buy_date || b.date) + (b.time || '') + (b.lot || ''))); }
 
+// 追繳門檻：維持率低於 120% 追繳（口袋證券目前規定）
+const MG_CALL = 1.2;
+
 dash.calc('margin_pos', {
   inputs: ['margin', 'holdings', 'fills'],
   title: '融資部位',
-  description: '每個還沒還款的融資部位：融資金額、自備款、最新收盤市值、維持率（市值 ÷ 融資金額）、追繳價（130% × 融資金額 ÷ 股數）、距離追繳的跌幅、從交割日起算的利息估計，以及扣掉利息後的未實現損益。',
+  description: '每個還沒還款的融資部位：融資金額、自備款、最新收盤市值、維持率（市值 ÷ 融資金額）、追繳價（120% × 融資金額 ÷ 股數）、距離追繳的跌幅、從交割日起算的利息估計，以及扣掉利息後的未實現損益。',
   fn: (margin, holdings, fills) => {
     const today = mgToday();
     return mgOpen(margin).map((m) => {
@@ -2421,7 +2424,7 @@ dash.calc('margin_pos', {
       const last = h ? Number(h.market_value) / Number(h.shares) : null, mv = last == null ? null : last * sh;
       const days = m.settle_date ? Math.max(0, Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(m.settle_date + 'T00:00:00Z')) / 864e5)) : 0;
       const interest = m.rate ? Math.round(loan * Number(m.rate) / 100 * days / 365) : 0;
-      const call = 1.3 * loan / sh;
+      const call = MG_CALL * loan / sh;
       return { symbol: m.symbol, name: m.name, account: m.account, shares: sh, date: bdate, lot, buy_price: bsh ? amt / bsh : null, amount: amt, loan, self_paid: Number(m.self_paid || 0),
         last, as_of: h ? h.as_of : null, mv, maint: mv == null ? null : Math.round(mv / loan * 1000) / 10, call: Math.round(call * 100) / 100, dist: last ? Math.round((call / last - 1) * 1000) / 10 : null,
         days, settle_date: m.settle_date || null, rate: m.rate ? Number(m.rate) : null, interest, per_day: m.rate ? loan * Number(m.rate) / 100 / 365 : 0,
@@ -2434,11 +2437,11 @@ dash.calc('margin_pos', {
 dash.calc('margin_summary', {
   inputs: ['margin_pos'],
   title: '融資總覽',
-  description: '所有融資部位合計：融資金額、擔保品市值、整戶維持率、距離 130% 追繳線的跌幅、自備款、利息估計、含息未實現損益，以及實際槓桿（擔保品市值 ÷ 扣掉融資與利息後的淨值）。',
+  description: '所有融資部位合計：融資金額、擔保品市值、整戶維持率、距離 120% 追繳線的跌幅、自備款、利息估計、含息未實現損益，以及實際槓桿（擔保品市值 ÷ 扣掉融資與利息後的淨值）。',
   fn: (pos) => {
     const s = (k) => pos.reduce((a, r) => a + (r[k] || 0), 0);
     const loan = s('loan'), mv = s('mv'), interest = s('interest'), equity = mv - loan - interest;
-    return [{ n: pos.length, loan, mv: Math.round(mv), maint: loan ? Math.round(mv / loan * 1000) / 10 : null, dist: loan && mv ? Math.round((1.3 * loan / mv - 1) * 1000) / 10 : null,
+    return [{ n: pos.length, loan, mv: Math.round(mv), maint: loan ? Math.round(mv / loan * 1000) / 10 : null, dist: loan && mv ? Math.round((MG_CALL * loan / mv - 1) * 1000) / 10 : null,
       self_paid: s('self_paid'), interest, per_day: s('per_day'), pnl: pos.length ? Math.round(s('pnl')) : null, equity: Math.round(equity), lev: equity > 0 && loan ? Math.round(mv / equity * 100) / 100 : null }];
   }
 });
@@ -2446,17 +2449,17 @@ dash.calc('margin_summary', {
 dash.calc('margin_scen', {
   inputs: ['margin_pos'],
   title: '融資壓力測試',
-  description: '假設所有融資部位從最新收盤價一起下跌 0%～30%，整戶維持率、是否低於 130% 追繳線、扣掉融資與利息後的淨值，以及淨值相對現在的變動。融資都是同一檔時也列出對應價格。',
+  description: '假設所有融資部位從最新收盤價一起下跌 0%～40%，整戶維持率、是否低於 120% 追繳線、扣掉融資與利息後的淨值，以及淨值相對現在的變動。融資都是同一檔時也列出對應價格。',
   fn: (pos) => {
     if (!pos.length) return [];
     const loan = pos.reduce((a, r) => a + r.loan, 0), mv0 = pos.reduce((a, r) => a + (r.mv || 0), 0), int = pos.reduce((a, r) => a + r.interest, 0);
     const eq0 = mv0 - loan - int, one = new Set(pos.map((r) => r.symbol)).size === 1 ? pos[0] : null;
-    const callDrop = 1.3 * loan / mv0 - 1;
-    const drops = [0, -0.05, -0.1, -0.15, -0.2, callDrop, -0.25, -0.3].filter((d, i, a) => a.indexOf(d) === i).sort((a, b) => b - a);
+    const callDrop = MG_CALL * loan / mv0 - 1;
+    const drops = [0, -0.05, -0.1, -0.15, -0.2, -0.25, -0.3, callDrop, -0.35, -0.4].filter((d, i, a) => a.indexOf(d) === i).sort((a, b) => b - a);
     return drops.map((d) => {
       const mv = mv0 * (1 + d), maint = mv / loan * 100, eq = mv - loan - int;
       return { drop: d, is_call: d === callDrop, price: one && one.last ? one.last * (1 + d) : null, mv: Math.round(mv), maint: Math.round(maint * 10) / 10,
-        status: maint >= 130 - 1e-9 ? (d === callDrop ? '追繳線' : '正常') : '追繳', equity: Math.round(eq), equity_pct: eq0 > 0 ? Math.round((eq / eq0 - 1) * 1000) / 10 : null };
+        status: maint >= MG_CALL * 100 - 1e-9 ? (d === callDrop ? '追繳線' : '正常') : '追繳', equity: Math.round(eq), equity_pct: eq0 > 0 ? Math.round((eq / eq0 - 1) * 1000) / 10 : null };
     });
   }
 });
@@ -2475,7 +2478,7 @@ function mgModel(pos, holdings) {
   const at = (c) => { const mv = mv0 * (1 + c), back = mv * k - loan - interest, profit = back - self;
     return { mv, maint: mv / loan * 100, back, profit, roe: self ? profit / self * 100 : null, plain: ((1 + c) * (mv0 / sh) * k / costSh - 1) * 100 }; };
   const be = (self + loan + interest) / k / mv0 - 1;  // 打平
-  const call = 1.3 * loan / mv0 - 1;
+  const call = MG_CALL * loan / mv0 - 1;
   return { sh, loan, self, interest, mv0, perDay, k, one, last: one ? mv0 / sh : null, at, be, call };
 }
 
@@ -2501,11 +2504,11 @@ dash.calc('margin_up', {
 dash.calc('margin_chart', {
   inputs: ['margin_pos', 'px_holdings'],
   title: '融資部位走勢',
-  description: '每檔融資股票從第一次融資買進起的每日收盤價（第一點是第一筆成交價），搭配融資股數的平均成交價與 130% 追繳價（合計融資金額 × 1.3 ÷ 合計股數）兩條水平線。',
+  description: '每檔融資股票從第一次融資買進起的每日收盤價（第一點是第一筆成交價），搭配融資股數的平均成交價與 120% 追繳價（合計融資金額 × 1.2 ÷ 合計股數）兩條水平線。',
   fn: (pos, px) => {
     const g = {};
     pos.forEach((p) => { const x = (g[p.symbol] ||= { symbol: p.symbol, date: p.date, first_price: p.buy_price, shares: 0, amount: 0, loan: 0 }); if (p.date < x.date) { x.date = p.date; x.first_price = p.buy_price; } x.shares += p.shares; x.amount += p.amount; x.loan += p.loan; });
-    return Object.values(g).flatMap((x) => { const buy = x.amount / x.shares, call = Math.round(1.3 * x.loan / x.shares * 100) / 100;
+    return Object.values(g).flatMap((x) => { const buy = x.amount / x.shares, call = Math.round(MG_CALL * x.loan / x.shares * 100) / 100;
       return [{ symbol: x.symbol, date: x.date, close: x.first_price, buy, call, first: true }]
         .concat(px.filter((r) => r.symbol === x.symbol && r.date >= x.date).sort((a, b) => a.date.localeCompare(b.date)).map((r) => ({ symbol: x.symbol, date: r.date, close: Number(r.close), buy, call, first: false }))); });
   }
@@ -2854,7 +2857,7 @@ function drawMargin(el, rows) {
     .on('mousemove', (ev) => {
       const [mx] = d3.pointer(ev);
       let bi = 0; rows.forEach((d, i) => { if (Math.abs(x(i) - mx) < Math.abs(x(bi) - mx)) bi = i; });
-      const d = rows[bi], mt = d.close / m.call * 130;
+      const d = rows[bi], mt = d.close / m.call * MG_CALL * 100;
       dot.attr('cx', x(bi)).attr('cy', y(d.close)).style('opacity', 1);
       tt.show(ev, [`${d.date.replaceAll('-', '/')} ${d.first ? '買進' : '收盤'}`, `價格 ${d.close.toFixed(2)}（${d.close >= m.buy ? '+' : '−'}${Math.abs((d.close / m.buy - 1) * 100).toFixed(1)}%）`, `維持率 ${mt.toFixed(1)}%`]);
     })
@@ -2866,7 +2869,7 @@ function drawMarginUp(el, M) {
   if (!M) return;
   const W = el.clientWidth || 600, H = 240;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
-  const lo = Math.max(-0.35, Math.min(-0.3, M.call - 0.05)), hi = 0.4;
+  const lo = Math.max(-0.45, Math.min(-0.3, M.call - 0.05)), hi = 0.4;
   const cs = d3.range(0, 141).map((i) => lo + (hi - lo) * i / 140);
   const pts = cs.map((c) => { const r = M.at(c); return { c, p: r.profit, q: M.self * r.plain / 100, r }; });
   const y = d3.scaleLinear(d3.extent(pts.flatMap((d) => [d.p, d.q]).concat([0])), [H - 28, 14]).nice();
@@ -2898,7 +2901,7 @@ function drawMarginUp(el, M) {
       dot.attr('cx', x(c)).attr('cy', y(r.profit)).style('opacity', 1);
       tt.show(ev, [`${M.one ? '價格 ' + (M.last * (1 + c)).toFixed(2) + '（' : '股價 '}${c >= 0 ? '+' : '−'}${Math.abs(c * 100).toFixed(1)}%${M.one ? '）' : ''}`,
         `融資獲利 ${sg(r.profit)}（${r.roe >= 0 ? '+' : '−'}${Math.abs(r.roe).toFixed(1)}%）`, `只買現股 ${sg(M.self * r.plain / 100)}（${r.plain >= 0 ? '+' : '−'}${Math.abs(r.plain).toFixed(1)}%）`,
-        `維持率 ${r.maint.toFixed(1)}%${r.maint < 130 ? '・追繳' : ''}`]);
+        `維持率 ${r.maint.toFixed(1)}%${r.maint < MG_CALL * 100 ? '・追繳' : ''}`]);
     })
     .on('mouseleave', () => { dot.style('opacity', 0); tt.hide(); });
 }
@@ -3724,7 +3727,7 @@ dash.onData(() => {
     } }
 
   // margin (融資)
-  { const twd = (v) => (v == null ? '—' : 'NT$' + Math.round(v).toLocaleString('en-US'));
+  { const twd = (v) => (v == null ? '—' : (v < 0 ? '−' : '') + 'NT$' + Math.abs(Math.round(v)).toLocaleString('en-US'));
     const pct1 = (v) => (v == null ? '—' : v.toFixed(1) + '%');
     fillMarks('margin_summary', (f, v) => {
       if (f === 'n') return v ? `${v} 筆融資買進` : '目前沒有融資部位';
@@ -3739,7 +3742,7 @@ dash.onData(() => {
     if (ok('margin_summary')) {
       const s = dash.data('margin_summary').data[0];
       document.querySelectorAll('.tr [data-source="margin_summary"][data-field="pnl"]').forEach((el) => tone(el, s.pnl));
-      document.querySelectorAll('.tr [data-source="margin_summary"][data-field="maint"]').forEach((el) => { el.style.color = s.maint != null && s.maint < 140 ? 'var(--color-bad)' : ''; });
+      document.querySelectorAll('.tr [data-source="margin_summary"][data-field="maint"]').forEach((el) => { el.style.color = s.maint != null && s.maint < MG_CALL * 100 + 10 ? 'var(--color-bad)' : ''; });
     }
     const mt = document.getElementById('mg-table'), ms = document.getElementById('mg-scen');
     const empty = (table, n, msg) => { const tb = table.querySelector('tbody'); if (tb.children.length) return; const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = n; td.textContent = msg; td.style.color = 'var(--ink-soft)'; tr.append(td); tb.append(tr); };
