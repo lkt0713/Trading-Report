@@ -23,7 +23,7 @@
 <!-- app-meta:end -->
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>交易統計報表</title>
-<meta name="claude:search" content="個人台股與美股交易統計儀表板：總資產、已實現與未實現損益、庫存當日漲跌、和 0050 及 SOXX 的比較、融資維持率與壓力測試、槓桿 ETF、交易習慣與明細。平面、細線的對帳單風格，有淺色與深色，紅漲綠跌，分成績效、比大盤、部位、融資、交易分析與帳戶六個分頁。類似券商對帳單加投資組合分析報表。">
+<meta name="claude:search" content="個人台股與美股交易統計儀表板：總資產、已實現與未實現損益、庫存當日漲跌、和 0050 及 SOXX 的比較、融資維持率與壓力測試、槓桿 ETF、交易習慣與明細。左側圖示選單加圓角卡片的儀表板風格，有淺色與深色，紅漲綠跌，分成績效、比大盤、部位、融資、交易分析與帳戶六個分頁。類似券商對帳單加投資組合分析報表。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -338,47 +338,222 @@ button, select, input { font-family: inherit; }
 }
 @media (max-width: 380px) { .mkt { font-size: 12px; } .tabbar { gap: 10px; } .tabbar button { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ========== 第二版：側邊選單、卡片、統一間距（4 的倍數）與同心圓角（外 16、內 10、小 8） ========== */
+:root { --card: #ffffff; --side: #f7f7fa; --line: #e7e8ee; --hover: rgba(16, 20, 31, .05); --sel: rgba(16, 20, 31, .075); --r1: 16px; --r2: 10px; --r3: 8px; --side-w: 256px; --rule: #ecedf2; --shade: 0 1px 2px rgba(16, 20, 31, .04); }
+:root[data-theme="dark"] {
+  --card: #0e1016; --side: #090b10; --line: #22262f; --hover: rgba(240, 242, 247, .05); --sel: rgba(240, 242, 247, .1); --rule: #1d212a; --shade: none;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+  --card: #0e1016; --side: #090b10; --line: #22262f; --hover: rgba(240, 242, 247, .05); --sel: rgba(240, 242, 247, .1); --rule: #1d212a; --shade: none;
+} }
+.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wrap { max-width: 1240px; padding-inline: clamp(16px, 2.6vw, 32px); }
+.brand h1 { font-weight: 600; }
+.theme-btn, .fold-btn { border: 1px solid var(--line); border-radius: var(--r3); background: var(--card); box-shadow: var(--shade); }
+.crumb { display: none; }
+.fold-btn { display: none; }
+.site-nav .grp { display: none; }
+.site-nav a .n { display: none; }
+
+/* 分頁：選到的是一塊底色 */
+.tabbar { align-items: center; gap: 2px; }
+.tabbar button, .tabbar button[aria-selected="true"] { box-shadow: none; }
+.tabbar button { height: 34px; padding: 0 10px; border-radius: var(--r3); }
+.tabbar button[aria-selected="true"] { background: var(--sel); font-weight: 600; }
+.site-nav a[aria-current="true"] { color: var(--ink); }
+
+/* 章節與卡片 */
+.band { padding-top: 48px; }
+#vs0050, #open, #margin, #daytrade, #accounts { padding-top: 28px; }
+#dividends.band { padding-top: 16px; }
+.now { padding-top: 28px; }
+.sec-h, .eq .eq-head { border-top: 0; padding-top: 0; }
+.sec-h { margin-bottom: 16px; }
+.sec-h h2 { font-size: 20px; font-weight: 600; }
+.sec-h .tr-note { margin-top: 4px; }
+.band > .wrap.split { display: block; }
+.band > .wrap.split > .sec-h { position: static; margin-bottom: 16px; }
+.sec-b > * + * { margin-top: 16px !important; }
+.sec-b > .tr-legend { margin-bottom: 0; }
+.tr-grid { gap: 16px; }
+.tr-card, .eq-m, .duo, .none, #detail .tr-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r1); padding: 20px; box-shadow: var(--shade); }
+.tr h3 { font-size: 15px; font-weight: 600; }
+.tr-stat .val { font-size: 24px; font-weight: 600; font-stretch: 94%; }
+.tr-stat .val.sm { font-size: 18px; }
+.tr-tbl-wrap th { background: var(--card); border-bottom-color: var(--line); }
+.tr-tbl-wrap tbody tr:last-child td { border-bottom: 0; }
+.tr-tbl-wrap tbody tr:hover td { background: var(--hover); }
+.tr-search, .tm-pick select { border-color: var(--line); border-radius: var(--r2); background: var(--card); }
+.tr-tip { border-color: var(--line); border-radius: var(--r2); }
+.tr-legend i { border-radius: 3px; }
+.tr-legend i.dash, .tr-legend i.line { border-radius: 0; }
+.totop { border-radius: var(--r2); }
+.duo { max-width: none; padding-block: 8px; }
+.duo > div:first-child > * { font-weight: 600; }
+.duo .v.big { font-size: 24px; font-weight: 600; font-stretch: 94%; }
+.none { padding: 24px 20px; font-size: 15px; }
+.facts { padding: 4px 4px 0; }
+.eq-ctl button { border-radius: var(--r3); }
+.eq-pair { gap: 16px; margin-top: 16px; }
+.eq-v { font-size: 34px; font-weight: 600; font-stretch: 94%; }
+
+/* 總資產 */
+.top-grid { display: grid; gap: 16px; }
+.c-total { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: var(--r1); box-shadow: var(--shade); padding: 20px; min-width: 0; }
+.c-h { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.c-h h2, .c-h h3 { font-size: 15px; font-weight: 500; margin: 0; color: var(--ink-soft); }
+.tile { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r3); color: #fff; flex: none; }
+.tile .ic { width: 17px; height: 17px; }
+.t-ink { background: #1b1f2a; } .t-blue { background: #2456d6; } .t-org { background: #d9560b; } .t-vio { background: #6b4bd1; } .t-gry { background: #6a7285; } .t-tea { background: #0e7c8b; }
+.badge { margin-left: auto; font-size: 13px; font-weight: 600; line-height: 1; padding: 7px 10px; border-radius: var(--r3); background: var(--paper-alt); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badge.up { background: var(--up-soft); } .badge.down { background: var(--down-soft); }
+.total { font-size: clamp(50px, 6.2vw, 76px); font-weight: 600; font-stretch: 96%; letter-spacing: -.03em; line-height: 1.1; margin: 18px 0 0 -.02em; }
+.total i { font-size: .5em; font-weight: 500; vertical-align: baseline; color: var(--ink-soft); margin-right: .16em; letter-spacing: -.01em; }
+.sub { font-size: 14px; color: var(--ink-soft); margin: 2px 0 0; }
+.dots { margin-top: auto; padding-top: 20px; }
+.dots svg { display: block; width: 100%; height: auto; }
+.c-list { background: var(--card); border: 1px solid var(--line); border-radius: var(--r1); box-shadow: var(--shade); padding: 10px 20px; margin: 0; display: grid; align-content: space-between; }
+.c-list > div { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.c-list dt { font-size: 15px; }
+.c-list dd { margin: 0 0 0 auto; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.heat { height: 108px; gap: 4px; margin-top: 16px; }
+.heat > div { border-radius: var(--r2); padding: 12px; }
+.heat .h-s { font-size: 17px; font-weight: 600; font-stretch: 92%; } .heat .h-c { font-size: 21px; font-weight: 600; font-stretch: 90%; }
+.c-hold { background: var(--card); border: 1px solid var(--line); border-radius: var(--r1); box-shadow: var(--shade); padding: 8px 20px; margin-top: 16px; }
+.hold { margin-top: 0; }
+.hold th { padding-top: 10px; }
+.hold .s-sym { font-weight: 600; font-size: 16px; } .hold td { font-size: 15px; }
+.hold tr.g td { border-top-color: var(--line); } .hold tr.g b, .hold tr.g .d { font-size: 15px; font-weight: 600; }
+@media (min-width: 900px) { .top-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } }
+
+/* ---------- 電腦：側邊選單 ---------- */
+@media (min-width: 1000px) {
+  .topbar { border-bottom: 0; }
+  .topbar-in { max-width: none; padding: 0; gap: 0; align-items: stretch; }
+  .side-top { display: flex; align-items: center; justify-content: space-between; width: var(--side-w); box-sizing: border-box; padding: 0 16px 0 24px; background: var(--side); border-right: 1px solid var(--line); }
+  .bar { flex: 1; display: flex; align-items: center; gap: 16px; padding-inline: 32px; border-bottom: 1px solid var(--line); min-width: 0; }
+  .tabbar { display: none; }
+  .crumb { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-soft); }
+  .crumb b { font-weight: 600; color: var(--ink); }
+  .theme-btn { margin: 0; }
+  .fold-btn { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--ink-soft); cursor: pointer; }
+  .fold-btn:hover { color: var(--ink); }
+  .fold-btn .ic { width: 16px; height: 16px; }
+  .shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); }
+  .content { min-width: 0; }
+  .side { top: var(--bar-h); height: calc(100vh - var(--bar-h)); overflow-y: auto; background: var(--side); border-bottom: 0; border-right: 1px solid var(--line); align-self: start; box-sizing: border-box; scrollbar-width: thin; }
+  .site-nav { flex-direction: column; align-items: stretch; height: auto; gap: 2px; padding: 12px 16px 32px; overflow: visible; max-width: none; }
+  .site-nav .grp { display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: var(--r2); background: none; color: var(--ink); font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
+  .site-nav .grp .ic { color: var(--ink-soft); }
+  .site-nav .grp:hover { background: var(--hover); }
+  .site-nav .grp.on { background: var(--sel); font-weight: 600; } .site-nav .grp.on .ic { color: var(--ink); }
+  .site-nav .grp .n, .site-nav a .n { display: inline; margin-left: auto; font-size: 13px; font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .site-nav .grp .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #d9560b; }
+  .site-nav .grp .dot[hidden] { display: none; }
+  /* 子項：樹狀線對齊圖示中心（10 + 10 = 20） */
+  .site-nav a { position: relative; display: flex; align-items: center; height: 36px; margin-left: 20px; padding: 0 10px 0 22px; font-size: 14px; border-radius: var(--r3); }
+  .site-nav a.off-tab { display: none; }
+  .site-nav a::before { content: ""; position: absolute; left: 0; top: -2px; width: 12px; height: 20px; border: solid var(--rule-strong); border-width: 0 0 1px 1px; border-bottom-left-radius: 8px; }
+  .site-nav a:not(.off-tab):has(+ a:not(.off-tab))::after { content: ""; position: absolute; left: 0; top: 0; bottom: -2px; border-left: 1px solid var(--rule-strong); }
+  .site-nav a[aria-current="true"] { font-weight: 600; }
+  .tr > section { scroll-margin-top: calc(var(--bar-h) + 20px); }
+  .shut { --side-w: 68px; }
+  .shut .side-top { padding: 0; justify-content: center; } .shut .brand { display: none; }
+  .shut .site-nav { padding-inline: 14px; } .shut .site-nav a { display: none; }
+  .shut .site-nav .grp { padding: 0; justify-content: center; position: relative; } .shut .grp span:not(.dot), .shut .grp .n { display: none !important; }
+  .shut .site-nav .grp .dot { position: absolute; right: 5px; top: 5px; }
+  .shut .fold-btn .ic { transform: rotate(180deg); }
+}
+@media (max-width: 999px) {
+  .side.solo { display: none; }
+  .side-top, .bar { display: contents; }
+  .topbar { top: calc(env(safe-area-inset-top, 0px) - 46px); }
+  .topbar-in { flex-wrap: wrap; height: auto; gap: 0 12px; }
+  .brand, .mkt { height: 46px; } .mkt { display: flex; align-items: center; }
+  .theme-btn { height: 30px; margin: 0; padding-block: 0; }
+  .tabbar { order: 5; flex: 1 0 100%; height: 46px; justify-content: flex-start; margin-inline: -6px; }
+  .side { position: static; }
+  .tr > section { scroll-margin-top: 64px; }
+}
+@media (max-width: 720px) {
+  .band { padding-top: 36px; } .now { padding-top: 16px; }
+  #vs0050, #open, #margin, #daytrade, #accounts { padding-top: 20px; }
+  .tabbar { justify-content: space-between; gap: 0; }
+  .tabbar button { padding: 0 9px; font-size: 14.5px; }
+  .tr-card, .eq-m, .none, #detail .tr-card, .c-total { padding: 16px; }
+  .duo { padding: 6px 16px; } .c-list { padding: 8px 16px; } .c-hold { padding: 4px 16px; }
+  .total { font-size: clamp(46px, 14.6vw, 72px); margin-top: 12px; }
+  .heat { height: 96px; } .heat > div { padding: 10px; }
+  .heat .h-s { font-size: 15px; } .heat .h-c { font-size: 18px; }
+  .eq-v { font-size: 32px; }
+  table.fold thead { background: var(--card); }
+  .tr-tbl-wrap td.stick, .tr-tbl-wrap th.stick { background: var(--card); }
+  .hold tr { border-top-color: var(--line); } .hold tbody:first-of-type tr.g { border-top: 0; }
+}
+@media (max-width: 380px) { .tabbar button { padding: 0 6px; font-size: 14px; } }
+#open-table td:nth-child(2), #as-table td:nth-child(2) { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+.tr-tbl-wrap th, .tr-tbl-wrap td { padding-left: 12px; }
+@media (max-width: 720px) {
+  .heat > .tight { padding: 10px 5px; }
+  .heat > .tight .h-s { font-size: 12px; font-stretch: 80%; } .heat > .tight .h-c { font-size: 11.5px; font-stretch: 75%; } .heat > .tight .h-w { font-size: 11px; font-stretch: 80%; }
+  #open-table td:nth-child(2), #as-table td:nth-child(2) { max-width: none; }
+}
+.heat > .sym .h-c, .heat > .sym .h-w { display: none; }
+@media (max-width: 720px) { .heat > .tight { padding: 10px 4px; } .hold tr.g { border-top-color: var(--line); } }
 </style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-perf" viewBox="0 0 20 20"><path d="M3 16l5-5 3 3 6-7M13 7h4v4"/></symbol><symbol id="i-bench" viewBox="0 0 20 20"><path d="M5 17V9M10 17V4M15 17v-6"/></symbol><symbol id="i-pos" viewBox="0 0 20 20"><path d="M10 3l7 4-7 4-7-4zM3 11l7 4 7-4"/></symbol><symbol id="i-margin" viewBox="0 0 20 20"><path d="M15 5L5 15M6.5 8a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6zM13.5 15.6a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z"/></symbol><symbol id="i-ana" viewBox="0 0 20 20"><path d="M4 15a7 7 0 1112 0M10 12l3-4"/></symbol><symbol id="i-acct" viewBox="0 0 20 20"><path d="M3 6.5A1.5 1.5 0 014.5 5h11A1.5 1.5 0 0117 6.5v7a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 013 13.5zM3 8.5h14"/></symbol><symbol id="i-wallet" viewBox="0 0 20 20"><path d="M4 6h11a1 1 0 011 1v8a1 1 0 01-1 1H5a1 1 0 01-1-1zM4 6l9-2.5V6M13 11h.01"/></symbol><symbol id="i-cash" viewBox="0 0 20 20"><path d="M3 6h14v8H3zM10 12a2 2 0 100-4 2 2 0 000 4z"/></symbol><symbol id="i-tw" viewBox="0 0 20 20"><path d="M4 16V9M8 16V5M12 16v-6M16 16V4"/></symbol><symbol id="i-us" viewBox="0 0 20 20"><path d="M10 17a7 7 0 100-14 7 7 0 000 14zM3 10h14M10 3c2.5 2 2.5 12 0 14M10 3c-2.5 2-2.5 12 0 14"/></symbol><symbol id="i-loan" viewBox="0 0 20 20"><path d="M10 4v12M13 6.5C12 5.5 7 5 7 7.8s6 1.6 6 4.4-5 2.3-6 1.2"/></symbol><symbol id="i-pnl" viewBox="0 0 20 20"><path d="M3 11h3l2-6 4 11 2-5h3"/></symbol><symbol id="i-fx" viewBox="0 0 20 20"><path d="M4 7h11l-3-3M16 13H5l3 3"/></symbol><symbol id="i-shut" viewBox="0 0 20 20"><path d="M9 5l-5 5 5 5M16 5l-5 5 5 5"/></symbol></svg>
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9v10M10 5v11M16 1v11" stroke="currentColor" stroke-width="1.4"/><path d="M2 11h4v6H2zM8 7h4v6H8zM14 3h4v6h-4z" fill="currentColor"/></svg><h1 id="title">交易統計報表</h1></a>
-    <div class="tabbar" role="tablist" aria-label="分頁"><button type="button" role="tab" data-tab="perf" aria-selected="true">績效</button><button type="button" role="tab" data-tab="bench" aria-selected="false">比大盤</button><button type="button" role="tab" data-tab="pos" aria-selected="false">部位</button><button type="button" role="tab" data-tab="margin" aria-selected="false">融資</button><button type="button" role="tab" data-tab="ana" aria-selected="false">交易分析</button><button type="button" role="tab" data-tab="acct" aria-selected="false">帳戶</button></div>
-    <div class="mkt">資料至&nbsp;<span data-source="data_asof" data-field="date" data-row="0">—</span></div>
-    <button class="theme-btn" type="button" id="theme-toggle">深色</button>
+    <div class="side-top"><a class="brand" href="#top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9v10M10 5v11M16 1v11" stroke="currentColor" stroke-width="1.4"/><path d="M2 11h4v6H2zM8 7h4v6H8zM14 3h4v6h-4z" fill="currentColor"/></svg><h1 id="title">交易統計報表</h1></a><button type="button" class="fold-btn" id="side-fold" aria-label="收合選單"><svg class="ic" aria-hidden="true"><use href="#i-shut"/></svg></button></div>
+    <div class="bar">
+      <div class="crumb" aria-hidden="true"><span id="crumb-tab"></span><span>›</span><b id="crumb-sec"></b></div>
+      <div class="tabbar" role="tablist" aria-label="分頁"><button type="button" role="tab" data-tab="perf" aria-selected="true">績效</button><button type="button" role="tab" data-tab="bench" aria-selected="false">比大盤</button><button type="button" role="tab" data-tab="pos" aria-selected="false">部位</button><button type="button" role="tab" data-tab="margin" aria-selected="false">融資</button><button type="button" role="tab" data-tab="ana" aria-selected="false">交易分析</button><button type="button" role="tab" data-tab="acct" aria-selected="false">帳戶</button></div>
+      <div class="mkt">資料至&nbsp;<span data-source="data_asof" data-field="date" data-row="0">—</span></div>
+      <button class="theme-btn" type="button" id="theme-toggle">深色</button>
+    </div>
   </div>
 </header>
 <div class="shell">
 <aside class="side">
   <nav class="site-nav" aria-label="章節">
-    <a href="#top">總資產</a><a href="#equity">總損益走勢</a><a href="#assets">資產明細</a><a href="#overview">賣出統計</a><a href="#trend">已實現損益</a>
+    <button type="button" class="grp" data-tab="perf" title="績效"><svg class="ic" aria-hidden="true"><use href="#i-perf"/></svg><span>績效</span></button>
+    <a href="#top" class="off-tab">總資產</a><a href="#equity" class="off-tab">總損益走勢</a><a href="#assets" class="off-tab">資產明細</a><a href="#overview" class="off-tab">賣出統計</a><a href="#trend" class="off-tab">已實現損益</a>
+    <button type="button" class="grp" data-tab="bench" title="比大盤"><svg class="ic" aria-hidden="true"><use href="#i-bench"/></svg><span>比大盤</span></button>
     <a href="#vs0050" class="off-tab">台股和 0050</a><a href="#vssoxx" class="off-tab">美股和 SOXX</a>
-    <a href="#open" class="off-tab">庫存與配息</a><a href="#leverage" class="off-tab">槓桿 ETF</a><a href="#holding" class="off-tab">持有期間</a>
+    <button type="button" class="grp" data-tab="pos" title="部位"><svg class="ic" aria-hidden="true"><use href="#i-pos"/></svg><span>部位</span></button>
+    <a href="#open" class="off-tab">庫存與配息<span class="n" id="nav-open"></span></a><a href="#leverage" class="off-tab">槓桿 ETF</a><a href="#holding" class="off-tab">持有期間</a>
+    <button type="button" class="grp" data-tab="margin" title="融資"><svg class="ic" aria-hidden="true"><use href="#i-margin"/></svg><span>融資</span><i class="dot" id="nav-loan" title="有融資部位" hidden></i></button>
     <a href="#margin" class="off-tab">融資部位</a>
+    <button type="button" class="grp" data-tab="ana" title="交易分析"><svg class="ic" aria-hidden="true"><use href="#i-ana"/></svg><span>交易分析</span></button>
     <a href="#daytrade" class="off-tab">當沖</a><a href="#timing" class="off-tab">進出場時機</a><a href="#symbols" class="off-tab">各標的</a><a href="#types" class="off-tab">交易類型</a><a href="#habits" class="off-tab">交易習慣</a>
-    <a href="#accounts" class="off-tab">各帳戶</a><a href="#detail" class="off-tab">全部明細</a>
+    <button type="button" class="grp" data-tab="acct" title="帳戶"><svg class="ic" aria-hidden="true"><use href="#i-acct"/></svg><span>帳戶</span></button>
+    <a href="#accounts" class="off-tab">各帳戶</a><a href="#detail" class="off-tab">全部明細<span class="n" id="nav-trades"></span></a>
   </nav>
 </aside>
 <div class="content">
 <main id="dash-root">
 <div class="tr">
   <section class="now" id="top"><div class="wrap">
-    <div class="now-top">
-      <div>
-        <h2 class="now-l">總資產<span>約當新台幣</span></h2>
+    <div class="top-grid">
+      <div class="c-total">
+        <div class="c-h"><span class="tile t-ink"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg></span><h2>總資產</h2><span class="badge" id="day-badge" hidden></span></div>
         <p class="total" id="total" data-source="assets_summary" data-field="total" data-row="0">—</p>
+        <p class="sub">約當新台幣，已扣融資負債</p>
+        <div class="dots" id="day-dots"></div>
       </div>
-      <dl class="parts">
-        <div><dt>現金</dt><dd data-source="assets_summary" data-field="cash" data-row="0">—</dd></div>
-        <div><dt>美股</dt><dd><span data-source="assets_summary" data-field="us_twd" data-row="0">—</span></dd></div>
-        <div><dt>台股</dt><dd data-source="assets_summary" data-field="tw_twd" data-row="0">—</dd></div>
-        <div><dt>未實現損益</dt><dd data-source="assets_summary" data-field="pnl_twd" data-row="0">—</dd></div>
-        <div><dt>融資負債</dt><dd data-source="assets_summary" data-field="debt" data-row="0">—</dd></div>
-        <div><dt>美元匯率</dt><dd data-source="assets_summary" data-field="rate" data-row="0">—</dd></div>
+      <dl class="c-list">
+        <div><span class="tile t-ink"><svg class="ic" aria-hidden="true"><use href="#i-cash"/></svg></span><dt>現金</dt><dd data-source="assets_summary" data-field="cash" data-row="0">—</dd></div>
+        <div><span class="tile t-blue"><svg class="ic" aria-hidden="true"><use href="#i-tw"/></svg></span><dt>台股</dt><dd data-source="assets_summary" data-field="tw_twd" data-row="0">—</dd></div>
+        <div><span class="tile t-org"><svg class="ic" aria-hidden="true"><use href="#i-us"/></svg></span><dt>美股</dt><dd data-source="assets_summary" data-field="us_twd" data-row="0">—</dd></div>
+        <div><span class="tile t-vio"><svg class="ic" aria-hidden="true"><use href="#i-loan"/></svg></span><dt>融資負債</dt><dd data-source="assets_summary" data-field="debt" data-row="0">—</dd></div>
+        <div><span class="tile t-tea"><svg class="ic" aria-hidden="true"><use href="#i-pnl"/></svg></span><dt>未實現損益</dt><dd data-source="assets_summary" data-field="pnl_twd" data-row="0">—</dd></div>
+        <div><span class="tile t-gry"><svg class="ic" aria-hidden="true"><use href="#i-fx"/></svg></span><dt>美元匯率</dt><dd data-source="assets_summary" data-field="rate" data-row="0">—</dd></div>
       </dl>
     </div>
     <div class="heat" id="as-bar" role="img" aria-label="資產配置"></div>
     <p class="cap">寬度是占總資產的比例，顏色是最近一個交易日的漲跌，漲跌越大顏色越深。</p>
-    <table class="hold" id="hold-table" data-source="open_net day_change" data-row-key="symbol"></table>
+    <div class="c-hold"><table class="hold" id="hold-table" data-source="open_net day_change" data-row-key="symbol"></table></div>
   </div></section>
 
   <section id="equity" class="band eq"><div class="wrap">
@@ -2986,8 +3161,14 @@ function drawNow() {
     if (p) { const a = Math.min(1, 0.16 + Math.abs(p) / 10 * 0.84); b.style.background = `color-mix(in srgb, var(--${p > 0 ? 'up' : 'down'}) ${Math.round(a * 100)}%, var(--paper))`; if (a > 0.75) b.className = 'strong'; }
     bar.append(b);
   });
-  const fit = () => [...bar.children].forEach((b) => { b.classList.remove('tight', 'bare'); const over = () => [...b.querySelectorAll('.h-s, .h-w, .h-c')].some((e) => e.scrollWidth > e.clientWidth + 1 || e.offsetWidth > b.clientWidth - 6); if (over()) b.classList.add('tight'); if (over()) b.classList.add('bare'); });
+  const fit = () => [...bar.children].forEach((b) => { b.classList.remove('tight', 'sym', 'bare'); const over = () => [...b.querySelectorAll('.h-s, .h-w, .h-c')].some((e) => e.offsetWidth && (e.scrollWidth > e.clientWidth + 1 || e.offsetWidth > b.clientWidth - 4)); if (over()) b.classList.add('tight'); if (over()) b.classList.add('sym'); if (over()) b.classList.add('bare'); });
   fit(); if (document.fonts) document.fonts.onloadingdone = fit;
+
+  // 選單上的筆數與提示
+  const put = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v || ''; };
+  put('nav-open', dash.data('open_net').data.length); put('nav-trades', dash.data('trades').data.length);
+  const nl = document.getElementById('nav-loan'); if (nl) nl.hidden = !(ok('margin_pos') && dash.data('margin_pos').data.length);
+  drawDots();
 
   const tbl = document.getElementById('hold-table'), md = (d) => d.slice(5).replace('-', '/');
   tbl.innerHTML = '';
@@ -3018,6 +3199,35 @@ function drawNow() {
   });
 }
 
+// 總資產卡片：每天兩個市場的損益變化合計（美元用最新匯率換算），點越多變化越大
+function drawDots() {
+  const box = document.getElementById('day-dots'), badge = document.getElementById('day-badge'), sum = dash.data('assets_summary').data[0];
+  if (!box || !ok('equity') || !sum) return;
+  const by = { TWD: {}, USD: {} }, rows = dash.data('equity').data;
+  rows.forEach((r) => { by[r.currency][r.date] = r.total; });
+  const cur = { TWD: 0, USD: 0 };
+  let prev = null;
+  const days = [...new Set(rows.map((r) => r.date))].sort().map((d) => {
+    ['TWD', 'USD'].forEach((c) => { if (by[c][d] != null) cur[c] = by[c][d]; });
+    const t = cur.TWD + cur.USD * sum.rate, v = prev == null ? 0 : t - prev; prev = t;
+    return { d, v };
+  });
+  const W = box.clientWidth || 560, step = 9, R = 6, list = days.slice(-Math.floor((W + 3) / step)), H = R * step;
+  const top = d3.max(list, (r) => Math.abs(r.v)) || 1;
+  box.innerHTML = '';
+  const svg = d3.select(box).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `最近 ${list.length} 個交易日的每日損益變化`);
+  list.forEach((r, i) => {
+    const n = r.v ? Math.max(1, Math.round(Math.sqrt(Math.abs(r.v) / top) * R)) : 0, g = svg.append('g').attr('fill', r.v > 0 ? 'var(--up)' : 'var(--down)');
+    g.append('title').text(`${r.d.replaceAll('-', '/')}　${signed(Math.round(r.v), 'TWD')} 元`);
+    g.append('rect').attr('x', i * step - 1).attr('width', step).attr('height', H).attr('fill', 'transparent');
+    for (let k = 0; k < Math.max(1, n); k++) g.append('circle').attr('cx', i * step + 3).attr('cy', H - 4 - k * step).attr('r', 2.6).attr('fill', n ? null : 'var(--rule-strong)');
+  });
+  const cap = document.createElement('p'); cap.className = 'cap'; cap.textContent = `最近 ${list.length} 個交易日每天的損益變化，紅賺綠賠，點越多變化越大。`; box.append(cap);
+  const dc = dash.data('day_change').data, v = dc.reduce((a, r) => a + r.total * (r.currency === 'USD' ? sum.rate : 1), 0);
+  badge.hidden = !dc.length; badge.classList.remove('up', 'down');
+  badge.textContent = `單日 ${signed(Math.round(v), 'TWD')}`; tone(badge, Math.round(v));
+  badge.title = '兩個市場各自最近一個交易日的損益變化合計，美元用最新匯率換算';
+}
 function drawPriceMarks(el, px, marks, cur) {
   el.innerHTML = '';
   if (!px.length) return;
@@ -3679,6 +3889,7 @@ document.querySelectorAll('.tr-nav button').forEach((b) => b.addEventListener('c
     if (cur !== last) {
       last = cur;
       setActive(cur);
+      { const g = document.querySelector(`.site-nav .grp[data-tab="${active}"] span`), a0 = byId[cur]; if (g && a0) { document.getElementById('crumb-tab').textContent = g.textContent; document.getElementById('crumb-sec').textContent = a0.firstChild.textContent; } }
       const a = byId[cur], box = nav.parentElement;
       if (a && getComputedStyle(nav).flexDirection === 'row') {
         if (a.offsetLeft < nav.scrollLeft || a.offsetLeft + a.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = a.offsetLeft - 12;
@@ -3696,7 +3907,7 @@ document.querySelectorAll('.tr-nav button').forEach((b) => b.addEventListener('c
     links.forEach((a) => a.classList.toggle('off-tab', tabOf[a.getAttribute('href').slice(1)] !== tab));
     const tb = document.querySelector('.tabbar button[aria-selected="true"]');
     if (tb && tb.parentElement.scrollWidth > tb.parentElement.clientWidth) tb.parentElement.scrollLeft = tb.offsetLeft - 12;
-    nav.parentElement.hidden = TABS[tab].length < 2;
+    nav.parentElement.classList.toggle('solo', TABS[tab].length < 2);
     last = null;
     return true;
   };
@@ -3747,6 +3958,13 @@ document.querySelectorAll('.sec-h .tr-note').forEach((p) => {
   b.addEventListener('click', () => { const on = p.classList.toggle('full'); p.classList.toggle('clip', !on); b.textContent = on ? '收合說明' : '看完整說明'; b.setAttribute('aria-expanded', String(on)); });
   p.after(b);
 });
+// 收合側邊選單，把寬度讓給表格
+(() => {
+  const b = document.getElementById('side-fold'), r = document.documentElement;
+  const set = (on, keep) => { r.classList.toggle('shut', on); b.setAttribute('aria-label', on ? '展開選單' : '收合選單'); b.setAttribute('aria-expanded', String(!on)); if (keep) { try { localStorage.setItem('tr-side', on ? '1' : '0'); } catch (e) {} window.dispatchEvent(new Event('resize')); } };
+  let on = false; try { on = localStorage.getItem('tr-side') === '1'; } catch (e) {}
+  set(on); b.addEventListener('click', () => set(!r.classList.contains('shut'), true));
+})();
 </script>
 
 
