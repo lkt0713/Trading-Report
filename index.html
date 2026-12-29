@@ -449,8 +449,6 @@ button, select, input { font-family: inherit; }
   .site-nav .grp:hover { background: var(--hover); }
   .site-nav .grp.on { background: var(--sel); font-weight: 600; } .site-nav .grp.on .ic { color: var(--ink); }
   .site-nav .grp .n, .site-nav a .n { display: inline; margin-left: auto; font-size: 13px; font-weight: 400; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-  .site-nav .grp .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: #d9560b; }
-  .site-nav .grp .dot[hidden] { display: none; }
   /* 子項：樹狀線對齊圖示中心（10 + 10 = 20） */
   .site-nav a { position: relative; display: flex; align-items: center; height: 36px; margin-left: 20px; padding: 0 10px 0 22px; font-size: 14px; border-radius: var(--r3); }
   .site-nav a.off-tab { display: none; }
@@ -461,8 +459,7 @@ button, select, input { font-family: inherit; }
   .shut { --side-w: 68px; }
   .shut .side-top { padding: 0; justify-content: center; } .shut .brand { display: none; }
   .shut .site-nav { padding-inline: 14px; } .shut .site-nav a { display: none; }
-  .shut .site-nav .grp { padding: 0; justify-content: center; position: relative; } .shut .grp span:not(.dot), .shut .grp .n { display: none !important; }
-  .shut .site-nav .grp .dot { position: absolute; right: 5px; top: 5px; }
+  .shut .site-nav .grp { padding: 0; justify-content: center; position: relative; } .shut .grp span, .shut .grp .n { display: none !important; }
   .shut .fold-btn .ic { transform: rotate(180deg); }
 }
 @media (max-width: 999px) {
@@ -523,7 +520,7 @@ button, select, input { font-family: inherit; }
     <a href="#vs0050" class="off-tab">台股和 0050</a><a href="#vssoxx" class="off-tab">美股和 SOXX</a>
     <button type="button" class="grp" data-tab="pos" title="部位"><svg class="ic" aria-hidden="true"><use href="#i-pos"/></svg><span>部位</span></button>
     <a href="#open" class="off-tab">庫存與配息<span class="n" id="nav-open"></span></a><a href="#leverage" class="off-tab">槓桿 ETF</a><a href="#holding" class="off-tab">持有期間</a>
-    <button type="button" class="grp" data-tab="margin" title="融資"><svg class="ic" aria-hidden="true"><use href="#i-margin"/></svg><span>融資</span><i class="dot" id="nav-loan" title="有融資部位" hidden></i></button>
+    <button type="button" class="grp" data-tab="margin" title="融資"><svg class="ic" aria-hidden="true"><use href="#i-margin"/></svg><span>融資</span><span class="n" id="nav-loan" title="整戶維持率"></span></button>
     <a href="#margin" class="off-tab">融資部位</a>
     <button type="button" class="grp" data-tab="ana" title="交易分析"><svg class="ic" aria-hidden="true"><use href="#i-ana"/></svg><span>交易分析</span></button>
     <a href="#daytrade" class="off-tab">當沖</a><a href="#timing" class="off-tab">進出場時機</a><a href="#symbols" class="off-tab">各標的</a><a href="#types" class="off-tab">交易類型</a><a href="#habits" class="off-tab">交易習慣</a>
@@ -3167,7 +3164,8 @@ function drawNow() {
   // 選單上的筆數與提示
   const put = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v || ''; };
   put('nav-open', dash.data('open_net').data.length); put('nav-trades', dash.data('trades').data.length);
-  const nl = document.getElementById('nav-loan'); if (nl) nl.hidden = !(ok('margin_pos') && dash.data('margin_pos').data.length);
+  const as0 = dash.data('assets_summary').data[0];
+  put('nav-loan', as0 && as0.maint != null ? as0.maint.toFixed(1) + '%' : '');
   drawDots();
 
   const tbl = document.getElementById('hold-table'), md = (d) => d.slice(5).replace('-', '/');
